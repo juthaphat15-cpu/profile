@@ -7,8 +7,10 @@ export default function Navbar() {
   const { lang, setLang } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-
   const [activeSection, setActiveSection] = useState("");
+
+  // 1. เพิ่ม State สำหรับควบคุมการซ่อน/แสดง Navbar
+  const [isVisible, setIsVisible] = useState(true);
 
   const languages = [
     { code: "en", label: "EN", name: "EN", flagUrl: "https://flagcdn.com/w40/us.png" },
@@ -17,6 +19,7 @@ export default function Navbar() {
 
   const currentLang = languages.find((l) => l.code === lang) || languages[0];
 
+  // (IntersectionObserver เดิม)
   useEffect(() => {
     const sections = ["about", "skills", "objective", "education"];
 
@@ -44,8 +47,42 @@ export default function Navbar() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    let lastScrollY = window.scrollY;
+    let timeoutId: NodeJS.Timeout; 
+
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+
+      if (timeoutId) clearTimeout(timeoutId);
+
+      if (currentScrollY > lastScrollY && currentScrollY > 50) {
+        setIsVisible(false); // เลื่อนลง -> ซ่อน
+      } else {
+        setIsVisible(true);  // เลื่อนขึ้น หรือ อยู่บนสุด -> แสดง
+      }
+
+      lastScrollY = currentScrollY;
+
+      // ถ้าไม่มีการเลื่อนต่อ (อยู่นิ่ง ๆ) จนครบ ให้แสดง Navbar กลับมา
+      timeoutId = setTimeout(() => {
+        setIsVisible(true);
+      }, 700); 
+    };
+
+    window.addEventListener("scroll", handleScroll);
+
+    // เคลียร์ Event และ Timer เมื่อ Component ถูกทำลาย
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (timeoutId) clearTimeout(timeoutId);
+    };
+  }, []);
+
   return (
-    <div className="sticky top-0 z-50 bg-gray-100 text-black p-4 min-h-[80px] md:min-h-[110px] lg:min-h-[110px] xl:min-h-[150px] min-w-full font-bungee flex items-center pl-4 md:px-10 lg:px-4 justify-between border-b-8 rounded-b-2xl border-gray-500 ">
+    <div className={`sticky top-0 left-0 right-0 z-50 bg-gray-100 text-black p-4 min-h-[80px] md:min-h-[110px] lg:min-h-[110px] xl:min-h-[150px] min-w-full font-bungee flex items-center pl-4 md:px-10 lg:px-4 justify-between border-b-8 rounded-b-2xl border-gray-500 transition-transform duration-300
+      ${isVisible ? "translate-y-0" : "-translate-y-full"}
+    `}>
 
       <div className="text-2xl md:text-3xl xl:text-4xl font-bungee text-gray-800">
         My Profile
@@ -142,7 +179,7 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* ปุ่มแฮมเบอร์เกอร์เปิดเมนู (Mobile) */}
+      {/* ปุ่มแฮมเบอร์เกอร์เปิดเมนู */}
       <button
         onClick={() => setMenuOpen(!menuOpen)}
         className="lg:hidden text-2xl font-bold"
@@ -153,7 +190,6 @@ export default function Navbar() {
       {/* ================= MOBILE DROPDOWN MENU ================= */}
       {menuOpen && (
         <>
-          {/* Backdrop กดพื้นที่ว่างเพื่อปิด */}
           <div
             className="fixed inset-0 z-30"
             onClick={() => {
