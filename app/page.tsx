@@ -194,7 +194,7 @@ export default function Homepage() {
                         const dynamicClasses = getImageStyle(index);
                         return (
                           <div key={index} className={`absolute transition-all duration-500 ease-in-out ${dynamicClasses}`} onClick={() => handleImageClick(index)}>
-                            <Image src={item.image} alt={item.alt} width={500} height={580} className="h-full rounded-lg shadow-xl w-full" draggable={false} />
+                            <Image src={item.image} alt={item.alt} width={350} height={350} className="h-full rounded-lg shadow-xl w-full" draggable={false} />
                           </div>
                         );
                       })}
