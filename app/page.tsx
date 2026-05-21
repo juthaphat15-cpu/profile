@@ -98,7 +98,7 @@ export default function Homepage() {
     { image: "/assets/nextjs-original.png", alt: "Skill 2", delay: "delay-100" },
     { image: "/assets/sql.png", alt: "Skill 3", delay: "delay-200" },
     { image: "/assets/PHP-logo.png", alt: "Skill 4", delay: "delay-300" },
-    { image: "/assets/JavaScript.png", alt: "Skill 6", delay: "delay-400" }
+    { image: "/assets/image_js.png", alt: "Skill 6", delay: "delay-400" }
   ]);
 
   const [currentIndex, setCurrentIndex] = useState(0);
